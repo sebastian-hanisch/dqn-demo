@@ -11,7 +11,7 @@ Sechstes Stück der **Reinforcement-Learning-Linie** der "Konzepte"-Reihe im Por
 ## Modell
 
 - **Vehikel** (`dqn_grid.py`): dasselbe Cliff-Walking-Raster wie bei den Geschwistern.
-- **Das Netz** (`dqn_net.py`, reines numpy): eine versteckte ReLU-Schicht (`hidden=0` = rein linear ohne Bias), trainiert mit dem **Adam-Optimierer** (Kingma & Ba 2015), von Hand implementiert inkl. Gradienten-Check gegen numerische Differenzen.
+- **Das Netz** (`dqn_net.py`, reines numpy): eine versteckte ReLU-Schicht (`hidden=0` = rein linear ohne Bias), trainiert mit dem **Adam-Optimierer** (Kingma & Ba 2015), ohne Fremdpaket implementiert inkl. Gradienten-Check gegen numerische Differenzen.
 - **Merkmale** (`dqn_features.py`): `one_hot` (jeder Zustand isoliert, für die Korrektheits-Kette) oder `coords` (normierte, auf **[-1, 1] zentrierte** Rasterposition).
 - **Replay-Speicher**: jeder echte Übergang wird gespeichert, trainiert wird auf einer zufälligen Stichprobe daraus.
 - **Zielnetz**: der Bootstrap-Wert kommt aus einer periodisch synchronisierten Kopie des Netzes statt aus dem sich laufend ändernden Online-Netz.
@@ -23,7 +23,7 @@ Sechstes Stück der **Reinforcement-Learning-Linie** der "Konzepte"-Reihe im Por
 
 **2. Eine Konstante, kein Programmfehler: der Wert einer "ewig laufenden" Politik.** Bei knappem Trainingsbudget erreicht die gierige Politik das Ziel praktisch nie – sie irrt im sicheren Innenraum umher, bis der Schritt-Deckel greift. JEDE solche nie endende Politik, die die Klippe nie berührt (z. B. dauerhaft gegen die Westwand), hat exakt den Wert $-\frac{1}{1-\gamma}$ (hier ≈ −20), unabhängig von der genauen Route. Ihr Wert-Abstand ist $V^*(\text{Start}) + \frac{1}{1-\gamma}$: bei den Standardeinstellungen mit Rutschen 10,77, ohne Rutschen 19,9. Deshalb landen anfangs alle vier Kombinationen aus Replay/Zielnetz beim (fast) selben Wert-Abstand zu $V^*$.
 
-**3. Der ehrliche Hauptbefund: die Ablation ist verrauscht, keine Lehrbuch-Kurve.** Auch mit deutlich mehr Trainingsbudget (bis 200 Episoden) und zehn Zufalls-Seeds trennen sich Replay-Speicher und Zielnetz **nicht** sauber oder monoton voneinander. Einzelne Seeds schneiden sogar schlechter ab als die "ewig laufende" Politik oben – sie laufen aktiv in die Klippe. Bei diesem kleinen, von Hand geschriebenen Netz und kurzem Budget schlägt die Varianz zwischen Zufalls-Seeds den Effekt der beiden Stabilitäts-Tricks. Das ist selbst ein reales, in der Praxis bekanntes DQN-Problem (hohe Seed-Varianz), keine verlässliche Rangfolge.
+**3. Der ehrliche Hauptbefund: die Ablation ist verrauscht, keine Lehrbuch-Kurve.** Auch mit deutlich mehr Trainingsbudget (bis 200 Episoden) und zehn Zufalls-Seeds trennen sich Replay-Speicher und Zielnetz **nicht** sauber oder monoton voneinander. Einzelne Seeds schneiden sogar schlechter ab als die "ewig laufende" Politik oben – sie laufen aktiv in die Klippe. Bei diesem kleinen, ohne Fremdpaket geschriebenen Netz und kurzem Budget schlägt die Varianz zwischen Zufalls-Seeds den Effekt der beiden Stabilitäts-Tricks. Das ist selbst ein reales, in der Praxis bekanntes DQN-Problem (hohe Seed-Varianz), keine verlässliche Rangfolge.
 
 ## Befunde (gemessen, keine Behauptungen)
 
